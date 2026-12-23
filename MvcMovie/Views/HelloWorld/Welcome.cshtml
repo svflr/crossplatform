@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Welcome";
+    var numTimes = (int)(ViewData["NumTimes"] ?? 1);
+}
+<h1>Welcome</h1>
+<ul>
+@for (var index = 0; index < numTimes; index++)
+{
+    <li>@ViewData["Message"]</li>
+}
+</ul>
+<a asp-action="Index">Back</a>

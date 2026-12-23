@@ -1,0 +1,20 @@
+@model Movie
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create Movie</h1>
+<hr />
+<div class="row">
+    <div class="col-md-6 col-lg-4">
+        <form asp-action="Create" method="post">
+            <partial name="_MovieFields" model="Model" />
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
