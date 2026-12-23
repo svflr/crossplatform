@@ -1,0 +1,159 @@
+@baseUrl = http://localhost:5080
+@equipmentId = 1
+@technicianId = 1
+@taskId = 1
+
+### Прочитать исходные данные (после первого запуска).
+GET {{baseUrl}}/api/equipment
+
+###
+GET {{baseUrl}}/api/technicians
+
+###
+GET {{baseUrl}}/api/tasks
+
+### Получить начальный приоритет задачи.
+GET {{baseUrl}}/api/tasks/{{taskId}}
+
+### Демонстрация: неисправность + 24 часа простоя.
+PUT {{baseUrl}}/api/equipment/{{equipmentId}}/condition
+Content-Type: application/json
+
+{
+  "status": "Faulty",
+  "downtimeHours": 24
+}
+
+### Повторить GET: приоритет должен повыситься.
+GET {{baseUrl}}/api/tasks/{{taskId}}
+
+### Восстановление оборудования: приоритет снизится.
+PUT {{baseUrl}}/api/equipment/{{equipmentId}}/condition
+Content-Type: application/json
+
+{
+  "status": "Operational",
+  "downtimeHours": 0
+}
+
+### Запрос 1: график всех активных работ с названиями оборудования и ФИО.
+GET {{baseUrl}}/api/reports/schedule
+
+### Запрос 2: критические активные работы (приоритет >= 80).
+GET {{baseUrl}}/api/reports/critical
+
+### Запрос 3: сводка работ по оборудованию.
+GET {{baseUrl}}/api/reports/equipment-summary
+
+### Запрос 4: загруженность специалистов.
+GET {{baseUrl}}/api/reports/technician-workload
+
+### Создать оборудование (201). Скопируй ID из ответа для следующих запросов.
+POST {{baseUrl}}/api/equipment
+Content-Type: application/json
+
+{
+  "inventoryNumber": "P-TEST",
+  "name": "Резервный насос",
+  "location": "Цех № 2",
+  "criticality": 4
+}
+
+### Создать специалиста (201). Скопируй ID.
+POST {{baseUrl}}/api/technicians
+Content-Type: application/json
+
+{
+  "fullName": "Алексей Иванов",
+  "specialization": "Механик",
+  "maxActiveTasks": 2,
+  "isAvailable": true
+}
+
+### Создать задачу (201). Подставь нужные ID и дату.
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "equipmentId": 1,
+  "technicianId": 2,
+  "description": "Проверка вибрации насоса",
+  "deadlineUtc": "2030-01-01T10:00:00Z"
+}
+
+### Обновить карточку оборудования (200). Подставь ID созданной записи.
+PUT {{baseUrl}}/api/equipment/{{equipmentId}}
+Content-Type: application/json
+
+{
+  "inventoryNumber": "P-101",
+  "name": "Насос Н-101 (обновлен)",
+  "location": "Насосная станция",
+  "criticality": 5
+}
+
+### Обновить специалиста (200).
+PUT {{baseUrl}}/api/technicians/{{technicianId}}
+Content-Type: application/json
+
+{
+  "fullName": "Иван Петров",
+  "specialization": "Механик",
+  "maxActiveTasks": 4,
+  "isAvailable": true
+}
+
+### Обновить план работы (пока статус Planned).
+PUT {{baseUrl}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "equipmentId": 1,
+  "technicianId": 1,
+  "description": "Проверка и замена подшипников",
+  "deadlineUtc": "2030-01-01T10:00:00Z"
+}
+
+### Начать задачу.
+POST {{baseUrl}}/api/tasks/{{taskId}}/start
+
+### Завершить начатую задачу.
+POST {{baseUrl}}/api/tasks/{{taskId}}/complete
+
+### Отменить запланированную задачу (используй другой taskId, статус Planned).
+POST {{baseUrl}}/api/tasks/{{taskId}}/cancel
+
+### Удалить задачу (204; нельзя в статусе InProgress).
+DELETE {{baseUrl}}/api/tasks/{{taskId}}
+
+### Удалить оборудование (204, если задач нет, иначе 409).
+DELETE {{baseUrl}}/api/equipment/{{equipmentId}}
+
+### Удалить специалиста (204, если задач нет, иначе 409).
+DELETE {{baseUrl}}/api/technicians/{{technicianId}}
+
+### Несуществующая запись (404).
+GET {{baseUrl}}/api/equipment/999999
+
+### Некорректная критичность (400).
+POST {{baseUrl}}/api/equipment
+Content-Type: application/json
+
+{
+  "inventoryNumber": "INVALID",
+  "name": "Насос",
+  "location": "Цех",
+  "criticality": 6
+}
+
+### Нельзя назначить собственный приоритет: неизвестное поле в DTO (400).
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "equipmentId": 1,
+  "technicianId": 1,
+  "description": "Проверка DTO",
+  "deadlineUtc": "2030-01-01T10:00:00Z",
+  "priorityScore": 100
+}
