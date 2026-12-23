@@ -1,0 +1,25 @@
+<header class="site-header">
+  <div class="header-content">
+    <a class="brand" [routerLink]="auth.user() ? '/equipment' : '/login'">
+      <svg viewBox="0 0 48 48" class="logo" role="img" aria-label="Логотип ТОиР">
+        <path d="M24 3 43 14v20L24 45 5 34V14Z" fill="#184e52" stroke="#63d2b6" stroke-width="1.5"/>
+        <path d="M12 25h8l4-12 5 22 4-10h4" fill="none" stroke="#baf7e7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><strong>ТОиР</strong><small>Промышленное оборудование</small></span>
+    </a>
+    @if (auth.user()) {
+      <nav class="main-menu" aria-label="Основное меню">
+        <a routerLink="/equipment" routerLinkActive="active">Оборудование</a>
+        <a routerLink="/tasks" routerLinkActive="active">Задачи</a>
+        <a routerLink="/technicians" routerLinkActive="active">Специалисты</a>
+        <a routerLink="/reports" routerLinkActive="active">Отчёты</a>
+      </nav>
+      <div class="user-menu"><span class="avatar">О</span><span class="user-name">Оператор</span><button type="button" (click)="logout()" class="logout">Выйти</button></div>
+    }
+  </div>
+</header>
+<main class="site-main"><router-outlet /></main>
+<footer class="site-footer">
+  <div>ТОиР · Планирование обслуживания</div>
+  <div>Angular + ASP.NET Core Web API · ЛР № 3</div>
+</footer>

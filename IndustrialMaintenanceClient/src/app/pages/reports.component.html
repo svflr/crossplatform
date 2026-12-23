@@ -1,0 +1,23 @@
+<section class="page">
+  <div class="page-heading">
+    <div><h1>Отчёты и аналитика</h1><p>Сводные данные, рассчитанные серверной частью с помощью LINQ.</p></div>
+    <div class="heading-actions"><button class="button secondary" type="button" [disabled]="loading" (click)="load()">Обновить отчёты</button></div>
+  </div>
+  <div class="stat-grid">
+    @for (stat of stats; track stat.label) {
+      <div [class]="'stat-card ' + stat.tone"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></div>
+    }
+  </div>
+  <div class="report-tabs" aria-label="Виды отчётов">
+    @for (tab of tabs; track tab.key) {
+      <button type="button" [class.active]="selected === tab.key" [attr.aria-pressed]="selected === tab.key" (click)="select(tab.key)">{{ tab.label }}</button>
+    }
+  </div>
+  @if (error) { <div class="notice error" role="alert">{{ error }}</div> }
+  @if (loading) { <div class="loading" role="status">Загрузка отчётов…</div> }
+  @if (loaded || !loading) {
+    <app-data-list [columns]="columns" [rows]="rows" [filters]="filters"
+      [initialSort]="selected === 'schedule' || selected === 'critical' ? 'priority' : 'name'"
+      [initialDescending]="selected === 'schedule' || selected === 'critical'" />
+  }
+</section>

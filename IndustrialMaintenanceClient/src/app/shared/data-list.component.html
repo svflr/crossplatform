@@ -1,0 +1,94 @@
+<section class="data-panel">
+  <div class="toolbar">
+    <label class="search-control">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input type="search" [(ngModel)]="search" placeholder="Поиск по данным…" aria-label="Поиск по данным">
+    </label>
+    @if (filters.length) {
+      <select [(ngModel)]="filter" [attr.aria-label]="filterLabel">
+        <option value="">{{ filterLabel }}: все</option>
+        @for (option of filters; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    }
+    <label class="sort-control"><span>Сортировка</span>
+      <select [(ngModel)]="sortKey" aria-label="Поле сортировки">
+        @for (column of columns; track column.key) {
+          <option [value]="column.key">{{ column.label }}</option>
+        }
+      </select>
+    </label>
+    <button class="button secondary sort-direction" type="button" (click)="descending = !descending" aria-label="Изменить направление сортировки">{{ descending ? '↓' : '↑' }}</button>
+    <button class="text-button" type="button" (click)="reset()">Сбросить</button>
+    <div class="view-switch" aria-label="Вид отображения">
+      <button type="button" [class.selected]="mode === 'table'" [attr.aria-pressed]="mode === 'table'" (click)="mode = 'table'">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="1"/><path d="M3 8h14M3 12h14M8 4v12"/></svg> Таблица
+      </button>
+      <button type="button" [class.selected]="mode === 'cards'" [attr.aria-pressed]="mode === 'cards'" (click)="mode = 'cards'">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg> Карточки
+      </button>
+    </div>
+  </div>
+  <div class="result-count">Показано {{ visibleRows.length }} из {{ rows.length }}</div>
+  @if (!visibleRows.length) {
+    <div class="empty-state"><strong>Нет записей</strong><p>Измените фильтры или добавьте данные.</p><button class="button secondary" type="button" (click)="reset()">Сбросить фильтры</button></div>
+  } @else if (mode === 'table') {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr>
+          @for (column of columns; track column.key) {
+            <th scope="col" [attr.aria-sort]="sortKey === column.key ? (descending ? 'descending' : 'ascending') : 'none'">
+              <button type="button" (click)="sortBy(column.key)">{{ column.label }} <span class="sort-icon">{{ sortKey === column.key ? (descending ? '↓' : '↑') : '↕' }}</span></button>
+            </th>
+          }
+          @if (hasActions) { <th scope="col">Действия</th> }
+        </tr></thead>
+        <tbody>
+          @for (row of visibleRows; track row.id) {
+            <tr>
+              @for (column of columns; track column.key; let first = $first) {
+                <td [class.primary-cell]="first">
+                  @if (row.cells[column.key].tone; as tone) {
+                    <span class="pill" [class]="'pill ' + tone">{{ row.cells[column.key].text }}</span>
+                  } @else { {{ row.cells[column.key].text }} }
+                </td>
+              }
+              @if (hasActions) {
+                <td><div class="row-actions">
+                  @for (action of row.actions ?? []; track action.kind) {
+                    <button class="action-button" [class.danger-text]="action.kind === 'delete'" type="button" (click)="rowAction.emit({id: row.id, kind: action.kind})">{{ action.label }}</button>
+                  }
+                </div></td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="card-grid">
+      @for (row of visibleRows; track row.id) {
+        <article class="record-card">
+          <h3>{{ row.cells[columns[0].key].text }}</h3>
+          <dl>
+            @for (column of columns.slice(1); track column.key) {
+              <div><dt>{{ column.label }}</dt><dd>
+                @if (row.cells[column.key].tone; as tone) {
+                  <span [class]="'pill ' + tone">{{ row.cells[column.key].text }}</span>
+                } @else { {{ row.cells[column.key].text }} }
+              </dd></div>
+            }
+          </dl>
+          @if (row.actions?.length) {
+            <div class="card-actions">
+              @for (action of row.actions; track action.kind) {
+                <button type="button" class="action-button" [class.danger-text]="action.kind === 'delete'" (click)="rowAction.emit({id: row.id, kind: action.kind})">{{ action.label }}</button>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

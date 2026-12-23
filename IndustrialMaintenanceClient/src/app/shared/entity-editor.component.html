@@ -1,0 +1,93 @@
+<dialog #dialog class="editor-dialog" (cancel)="dismiss($event)" aria-labelledby="dialog-title">
+  <div class="dialog-header">
+    <div><h2 id="dialog-title">{{ title }}</h2>
+      @if (item) { <p class="muted">Запись № {{ item.id }}</p> }
+    </div>
+    <button class="close-button" type="button" aria-label="Закрыть" [disabled]="busy" (click)="dismiss()">×</button>
+  </div>
+  @if (mode === 'details') {
+    @if (detailRow) {
+      <dl class="detail-list">
+        @for (column of columns; track column.key) {
+          <div><dt>{{ column.label }}</dt><dd>
+            @if (detailRow.cells[column.key].tone; as tone) {
+              <span [class]="'pill ' + tone">{{ detailRow.cells[column.key].text }}</span>
+            } @else { {{ detailRow.cells[column.key].text }} }
+          </dd></div>
+        }
+      </dl>
+    }
+    <div class="dialog-footer"><button class="button secondary" type="button" (click)="dismiss()">Закрыть</button></div>
+  } @else {
+    <div class="dialog-body">
+      @if (mode === 'condition') {
+        <form id="entity-form" [formGroup]="conditionForm" (ngSubmit)="submit()" novalidate>
+          <label for="condition-status">Состояние</label>
+          <select id="condition-status" formControlName="status" (change)="conditionChanged()">
+            <option value="Operational">Исправно</option><option value="Faulty">Неисправно</option>
+          </select>
+          <label for="downtime">Время простоя, ч</label>
+          <input id="downtime" type="number" step="1" min="0" max="2147483647" formControlName="downtimeHours">
+          @if (invalid(conditionForm.controls.downtimeHours)) { <p class="field-error">Введите целое неотрицательное число.</p> }
+        </form>
+      } @else if (kind === 'equipment') {
+        <form id="entity-form" [formGroup]="equipmentForm" (ngSubmit)="submit()" novalidate>
+          <label for="inventory">Инвентарный номер</label>
+          <input id="inventory" formControlName="inventoryNumber" maxlength="40">
+          @if (invalid(equipmentForm.controls.inventoryNumber)) { <p class="field-error">Введите номер (1–40 символов).</p> }
+          <label for="equipment-name">Название</label>
+          <input id="equipment-name" formControlName="name" maxlength="120">
+          @if (invalid(equipmentForm.controls.name)) { <p class="field-error">Введите название (1–120 символов).</p> }
+          <label for="location">Местоположение</label>
+          <input id="location" formControlName="location" maxlength="120">
+          @if (invalid(equipmentForm.controls.location)) { <p class="field-error">Введите местоположение (1–120 символов).</p> }
+          <label for="criticality">Критичность (1–5)</label>
+          <input id="criticality" type="number" min="1" max="5" step="1" formControlName="criticality">
+          @if (invalid(equipmentForm.controls.criticality)) { <p class="field-error">Введите целое число от 1 до 5.</p> }
+        </form>
+      } @else if (kind === 'technicians') {
+        <form id="entity-form" [formGroup]="technicianForm" (ngSubmit)="submit()" novalidate>
+          <label for="full-name">ФИО</label>
+          <input id="full-name" formControlName="fullName" maxlength="120">
+          @if (invalid(technicianForm.controls.fullName)) { <p class="field-error">Введите ФИО (1–120 символов).</p> }
+          <label for="specialization">Специализация</label>
+          <input id="specialization" formControlName="specialization" maxlength="120">
+          @if (invalid(technicianForm.controls.specialization)) { <p class="field-error">Введите специализацию (1–120 символов).</p> }
+          <label for="capacity">Максимум активных задач</label>
+          <input id="capacity" type="number" min="1" max="20" step="1" formControlName="maxActiveTasks">
+          @if (invalid(technicianForm.controls.maxActiveTasks)) { <p class="field-error">Введите целое число от 1 до 20.</p> }
+          <label class="check-label"><input type="checkbox" formControlName="isAvailable"> Специалист доступен</label>
+        </form>
+      } @else {
+        <form id="entity-form" [formGroup]="taskForm" (ngSubmit)="submit()" novalidate>
+          <label for="task-description">Описание работ</label>
+          <textarea id="task-description" formControlName="description" rows="3" maxlength="500"></textarea>
+          @if (invalid(taskForm.controls.description)) { <p class="field-error">Введите описание (1–500 символов).</p> }
+          <label for="task-equipment">Оборудование</label>
+          <select id="task-equipment" formControlName="equipmentId">
+            <option [ngValue]="0">Выберите оборудование</option>
+            @for (entry of equipment; track entry.id) { <option [ngValue]="entry.id">{{ entry.inventoryNumber }} — {{ entry.name }}</option> }
+          </select>
+          @if (invalid(taskForm.controls.equipmentId)) { <p class="field-error">Выберите оборудование.</p> }
+          <label for="task-technician">Специалист</label>
+          <select id="task-technician" formControlName="technicianId">
+            <option [ngValue]="0">Выберите специалиста</option>
+            @for (entry of technicians; track entry.id) {
+              <option [ngValue]="entry.id">{{ entry.fullName }}{{ entry.isAvailable ? '' : ' (недоступен)' }}</option>
+            }
+          </select>
+          @if (invalid(taskForm.controls.technicianId)) { <p class="field-error">Выберите специалиста.</p> }
+          <label for="deadline">Срок выполнения (местное время)</label>
+          <input id="deadline" type="datetime-local" formControlName="deadlineUtc">
+          @if (invalid(taskForm.controls.deadlineUtc)) { <p class="field-error">Укажите дату и время.</p> }
+          <p class="form-help">Приоритет рассчитывает сервер. Доступность и загрузку специалиста проверяет API.</p>
+        </form>
+      }
+      @if (localError || error) { <div class="notice error" role="alert">{{ localError || error }}</div> }
+    </div>
+    <div class="dialog-footer">
+      <button class="button secondary" type="button" [disabled]="busy" (click)="dismiss()">Отмена</button>
+      <button class="button primary" type="submit" form="entity-form" [disabled]="busy">{{ busy ? 'Сохранение…' : 'Сохранить' }}</button>
+    </div>
+  }
+</dialog>

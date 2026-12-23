@@ -1,0 +1,28 @@
+<section class="page">
+  <div class="page-heading">
+    <div><h1>{{ config.title }}</h1><p>{{ config.description }}</p></div>
+    <div class="heading-actions">
+      <button class="button secondary" type="button" [disabled]="loading || busy" (click)="load()">Обновить</button>
+      <button class="button primary" type="button" [disabled]="loading || busy" (click)="create()">＋ {{ config.add }}</button>
+    </div>
+  </div>
+  <div class="stat-grid" [class.three]="stats.length === 3">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-card" [class]="'stat-card ' + stat.tone"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong></div>
+    }
+  </div>
+  @if (error) { <div class="notice error" role="alert">{{ error }}</div> }
+  @if (message) { <div class="notice success" role="status">{{ message }}</div> }
+  @if (loading) {
+    <div class="loading" role="status">Загрузка данных сервера…</div>
+  }
+  @if (loaded || !loading) {
+    <app-data-list [columns]="config.columns" [rows]="rows" [filters]="config.filters"
+      [initialSort]="kind === 'tasks' ? 'priority' : 'name'" [initialDescending]="kind === 'tasks'" (rowAction)="action($event)" />
+  }
+  @if (editorMode; as mode) {
+    <app-entity-editor [kind]="kind" [mode]="mode" [item]="selected" [equipment]="equipment"
+      [technicians]="technicians" [detailRow]="selectedRow" [columns]="config.columns"
+      [busy]="busy" [error]="editorError" (dismissed)="closeEditor()" (submitted)="save($event)" />
+  }
+</section>
